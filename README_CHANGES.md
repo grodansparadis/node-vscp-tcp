@@ -7,7 +7,9 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 ## Unreleased
 
-- Restored package.json and updated vulnerable development dependencies.
+- Restored package.json and updated vulnerable development dependencies
+  (brace-expansion, cross-spawn, js-yaml, @humanfs/node, minimatch,
+  serialize-javascript, and flatted).
 - Fixed outdated funding (f690d33)
 - Updated copyright (151c4ca)
 - Bump brace-expansion from 1.1.11 to 1.1.18 (165da11)
