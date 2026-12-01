@@ -2,7 +2,6 @@
 [![Travis Build Status](https://api.travis-ci.org/grodansparadis/node-vscp-tcp.svg?branch=master)](https://travis-ci.org/grodansparadis/node-vscp-tcp)
 
 <img src="./logo.png" width="100">
-<sub>VSCP logo by &#197;ke Hedman, Grodans Paradis AB; [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); [source](https://github.com/grodansparadis/vscp-logo).</sub>
 
 # node-vscp-tcp
 
