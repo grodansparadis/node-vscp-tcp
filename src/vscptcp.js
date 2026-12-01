@@ -40,6 +40,34 @@ const events = require('events');
 const net = require('net');
 const vscp = require('node-vscp');
 
+/**
+ * Parse an event line from the receive loop of the VSCP tcp/ip interface
+ * into a vscp.Event.
+ *
+ * The line is in the VSCP string format. A line with a datetime is the
+ * legacy form (datetime + relative timestamp in microseconds), a line with an
+ * empty datetime carries timestamp_ns; both end up in event.timestamp_ns.
+ * For Level I events over Level II (class 512-1023) the 16 byte GUID that
+ * leads the data is removed, as before.
+ *
+ * The event has the deprecated vscpHead/vscpClass/... names as getters and
+ * JSON.stringify() gives the VSCP JSON event schema.
+ *
+ * @param {string} line - Event in VSCP string format
+ * @return {vscp.Event} Event
+ */
+function parseEventLine(line) {
+  const evt = new vscp.Event();
+  evt.setFromString(line);
+
+  if ((512 <= evt.vscpclass) && (1024 > evt.vscpclass) &&
+      Array.isArray(evt.data)) {
+    evt.data = evt.data.slice(16);
+  }
+
+  return evt;
+}
+
 // To display debug messages
 // export NODE_DEBUG=node-vscp-tcp node-vscp-tcp-msg
 const debuglog = util.debuglog('node-vscp-tcp');
@@ -789,50 +817,24 @@ class Client {
         for (let idx = 0; idx < responseList.length; idx++) {
           msg_debuglog('[' + responseList[idx] + ']');
 
-          if ('+OK' !== responseList[idx]) {
+          if (0 === responseList[idx].indexOf('-OK')) {
+            let err = new Error('onSrvResponse: rcvloop error');
+            this.emit('error', err);
+          } else if ('+OK' !== responseList[idx]) {
             try {
-              let offset = 0;
-              var eventItems = responseList[idx].split(',');
-              let evt = {};
-              evt.vscpHead = 0;
-              evt.vscpHead = parseInt(eventItems[0]);
-              evt.vscpClass = parseInt(eventItems[1]);
-              evt.vscpType = parseInt(eventItems[2]);
-              evt.vscpObId = parseInt(eventItems[3]);
-
-              if (0 < eventItems[4].length) {
-                evt.vscpDateTime = new Date(eventItems[4]);
-              } else {
-                evt.vscpDateTime = new Date();
-              }
-
-              evt.vscpTimeStamp = parseInt(eventItems[5]);
-              evt.vscpGuid = eventItems[6];
-              evt.vscpData = [];
-
-              if ((512 <= evt.vscpClass) && (1024 > evt.vscpClass)) {
-                offset = 16;
-              }
-
-              for (var index = 0; index < (eventItems.length - 7 - offset);
-                   ++index) {
-                evt.vscpData[index] = parseInt(eventItems[offset + 7 + index]);
-              }
+              let evt = parseEventLine(responseList[idx]);
 
               msg_debuglog(
                   vscp.getTime() + ' Evt: ' +
-                  ' CLASS = ' + evt.vscpClass + ' TYPE = ' + evt.vscpType +
-                  ' GUID = ' + evt.vscpGuid +
-                  ' DATETIME = ' + evt.vscpDateTime.toISOString() +
-                  ' PRIORITY =  DATA = ' + evt.vscpData);
+                  ' CLASS = ' + evt.vscpclass + ' TYPE = ' + evt.vscptype +
+                  ' GUID = ' + evt.guid +
+                  ' TIMESTAMP_NS = 0x' + evt.timestamp_ns.toString(16) +
+                  ' DATA = ' + evt.data);
 
               this._signalEvent(evt);
             } catch (err) {
               console.error('Exception in event emitter:', err.message);
             }
-          } else if (-1 !== responseList[idx].search('\\-OK -')) {
-            let err = new Error('onSrvResponse: rcvloop error');
-            this.emit('error', err);
           } else {
             this.emit('alive');
           }
@@ -2308,3 +2310,4 @@ class Client {
 
 
 module.exports = Client;
+module.exports.parseEventLine = parseEventLine;

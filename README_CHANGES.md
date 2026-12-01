@@ -7,10 +7,23 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 ## Unreleased
 
-- Replaced the external README logo with a locally included, attributed VSCP logo.
+- No changes since the last release.
+
+## v1.1.7 - 2026-12-01
+
+- Received events are parsed with node-vscp and emitted as `vscp.Event`
+  objects. A line with `timestamp_ns` (empty datetime) was read as the legacy
+  microsecond timestamp and gave a wrong time; both the legacy and the new
+  string format now give `timestamp_ns`. The old `vscpHead`/`vscpClass`/...
+  names still work, and `JSON.stringify(event)` gives the VSCP JSON event
+  schema with `timestamp_ns` as a hex string.
+- A `-OK` line in the receive loop is reported as an error instead of being
+  emitted as an event.
+- node-vscp ^1.3.3. New offline test: `npm run test:offline`.
 
 ## v1.1.6 - 2026-12-01
 
+- Replaced the external README logo with a locally included, attributed VSCP logo.
 - Updated node-vscp to ^1.3.1 (fixes the missing node-vscp-class runtime
   dependency).
 - node-vscp-class / node-vscp-type devDependencies updated to ^1.0.24 / ^1.0.23.
