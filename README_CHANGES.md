@@ -7,6 +7,14 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 ## Unreleased
 
+- Replaced the external README logo with a locally included, attributed VSCP logo.
+
+## v1.1.6 - 2026-12-01
+
+- Updated node-vscp to ^1.3.1 (fixes the missing node-vscp-class runtime
+  dependency).
+- node-vscp-class / node-vscp-type devDependencies updated to ^1.0.24 / ^1.0.23.
+- Excluded local .codacy config from the npm package and git.
 - Restored package.json and updated vulnerable development dependencies
   (brace-expansion, cross-spawn, js-yaml, @humanfs/node, minimatch,
   serialize-javascript, and flatted).
