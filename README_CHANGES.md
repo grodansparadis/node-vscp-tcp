@@ -7,8 +7,9 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 ## Unreleased
 
+## v1.1.8 - 2026-12-29
+
 - Docs: link to the documentation at the top of the README
-- No changes since the last release.
 
 ## v1.1.7 - 2026-12-01
 
